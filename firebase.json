@@ -8,24 +8,6 @@
         "**/.*",
         "**/node_modules/**"
       ]
-    },
-    {
-      "target": "qa",
-      "public": "qa",
-      "ignore": [
-        "firebase.json",
-        "**/.*",
-        "**/node_modules/**",
-        "build_report.py",
-        "report.tpl.html",
-        "round1.json"
-      ],
-      "rewrites": [
-        {
-          "source": "/",
-          "destination": "/test-report.html"
-        }
-      ]
     }
   ],
   "firestore": {

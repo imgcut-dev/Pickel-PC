@@ -1,38 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null && request.auth.token.email_verified == true;
-    }
-    // 소유자 (항상 관리자). public/index.html의 OWNERS와 같이 바꿔야 함
-    function isOwner() {
-      return signedIn() && request.auth.token.email in ['imgcut@gmail.com'];
-    }
-    // 관리자 = 소유자 또는 admins 컬렉션에 이메일이 등록된 사람
-    function isAdmin() {
-      return isOwner() || (signedIn() &&
-        exists(/databases/$(database)/documents/admins/$(request.auth.token.email)));
-    }
-    // 상품·재고·주문·배송·FAQ·설정: 누구나 읽기(고객 챗봇이 사용), 수정은 관리자만
-    match /{col}/{id} {
-      allow read: if col in ['products','stock','orders','deliveries','faq','settings'];
-      allow write: if isAdmin() && col in ['products','stock','orders','deliveries','faq','settings'];
-    }
-    // 관리자 목록: 본인 문서 확인 가능, 전체 보기·추가는 관리자, 본인 삭제는 불가
-    match /admins/{email} {
-      allow get: if isAdmin() || (signedIn() && request.auth.token.email == email);
-      allow list, create, update: if isAdmin();
-      allow delete: if isAdmin() && request.auth.token.email != email;
-    }
-    // 관리자 피드백: 관리자만 읽기·쓰기, 단 '지침 반영(apply=true)'인 항목은 챗봇이 읽을 수 있음
-    match /feedback/{id} {
-      allow read: if isAdmin() || resource.data.apply == true;
-      allow write: if isAdmin();
-    }
-    // 상담 기록: 고객은 자기 문서만 읽고 쓰기, 전체 목록은 관리자만
+    // 대화 기록: 문서 ID(uid)를 아는 브라우저만 자기 대화를 읽고 씀
     match /chats/{uid} {
       allow get, write: if true;
-      allow list: if isAdmin();
     }
   }
 }

@@ -7,9 +7,6 @@
       "hosting": {
         "app": [
           "test-shop-customer-center"
-        ],
-        "qa": [
-          "kkomarket-qa-report"
         ]
       }
     }

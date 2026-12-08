@@ -1,4 +1,4 @@
-// 꼬순내 마켓 로컬 서버 (의존성 없음, Node 18+)
+// 피클 로컬 서버 (의존성 없음, Node 18+)
 // 브라우저는 키를 모르고, 이 서버가 .env의 키로 Anthropic API를 대신 호출합니다.
 const http = require('http');
 const fs = require('fs');
@@ -21,6 +21,8 @@ const MODELS = () => ({
   default: process.env.MODEL_DEFAULT || 'claude-sonnet-5-5',
   complex: process.env.MODEL_COMPLEX || 'claude-opus-5-5',
 });
+// 피클의 성격·말투. 여기만 고치면 됩니다.
+const PERSONA = process.env.PERSONA || '너는 "피클"이야. 사용자와 PC에서 편하게 대화하는 친구 같은 AI야. 한국어로 짧고 다정하게 답해.';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 
 const json = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); };
@@ -45,7 +47,7 @@ async function ask(req, res) {
     up = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model, max_tokens: 700, thinking: { type: 'disabled' }, stream: true, messages: msgs }),
+      body: JSON.stringify({ model, max_tokens: 700, thinking: { type: 'disabled' }, stream: true, system: PERSONA, messages: msgs }),
     });
   } catch { return json(res, 502, { message: 'Anthropic 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.' }); }
   if (!up.ok) {
@@ -81,7 +83,7 @@ async function handler(req, res) {
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
   http.createServer(handler).listen(port, '127.0.0.1', () => {
-    console.log(`꼬순내 마켓 로컬 서버: http://localhost:${port}   (관리자: http://localhost:${port}/#admin)`);
+    console.log(`피클 로컬 서버: http://localhost:${port}`);
     console.log(process.env.ANTHROPIC_API_KEY ? '✅ .env에서 API 키를 읽었어요.' : '⚠️  .env에 ANTHROPIC_API_KEY가 없어요. AI 답변을 쓰려면 키를 넣고 다시 시작해 주세요.');
   });
 }
