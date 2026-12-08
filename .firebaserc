@@ -1,12 +1,12 @@
 {
   "projects": {
-    "default": "test-shop-customer-center"
+    "default": "pickel-pc"
   },
   "targets": {
-    "test-shop-customer-center": {
+    "pickel-pc": {
       "hosting": {
         "app": [
-          "test-shop-customer-center"
+          "pickel-pc"
         ]
       }
     }
